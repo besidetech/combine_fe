@@ -18,10 +18,10 @@ npm test      # Selezione carichi e trasformazione dell’orizzonte (Node 22+)
 ```
 
 Schermate: login, dashboard, BGP quantità/prezzi e percorso completo, WDP,
-catalogo offerte, storico, dettaglio con grafici/tabelle, download artefatti,
+catalogo offerte, storico, dettaglio con grafici/tabelle,
 anteprima e conferma proposte, dati energetici e appartenenze alle aggregazioni.
 
-La scheda iniziale **Nuovi dati** prepara offerte, profili e prezzi attraverso API
+La scheda iniziale **Nuovi dati** offre editor guidati per offerte, profili multigiorno, carichi, accumuli e prezzi. Il percorso Dati → Configurazione → Riepilogo prepara gli input attraverso API
 native: non richiede file originali. Gli input supportano inoltre esempi inclusi
 nell'immagine backend, Excel/.inc, dati salvati, selezione
 dei carichi e aggiornamenti espliciti da risorse DB. Le richieste conservano una
@@ -48,5 +48,5 @@ senza montare repository o directory del computer di sviluppo. Il backend comuni
 realm/client Keycloak al frontend; il proxy legge `KEYCLOAK_URL` all'avvio.
 
 La build e l’erogazione HTTP nei container sviluppo/produzione sono verificate.
-Il collaudo visivo e il login con credenziali reali restano da eseguire perché il
-browser integrato non è disponibile nella sessione di implementazione.
+Il collaudo browser usa Chrome headless. Il login con credenziali Keycloak reali resta da verificare.
+Le funzioni correnti e le prove manuali sono descritte in [UI_USABILITA.md](../combine_be/docs/UI_USABILITA.md).
