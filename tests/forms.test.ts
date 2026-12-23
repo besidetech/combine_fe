@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {newDraft,normalizeDraft,resizeProfiles,matrix,pasteProfile,validateDraft,periodLabel} from '../src/forms.ts'
+import {newDraft,normalizeDraft,resizeProfiles,matrix,pasteProfile,validateDraft,periodLabel,loadTimeLabels} from '../src/forms.ts'
 
 test('editing multiple days and periods preserves original data and repeats each profile',()=>{
   const original=newDraft('bgp1');original.energy!.demand=[[1,2,3],[4,5,6]]
@@ -32,4 +32,17 @@ test('advanced input accepts minimal energy data and supplies device defaults',(
 test('period labels use a consistent one-based display and calendar when present',()=>{
   assert.equal(periodLabel(0),'Periodo 1')
   assert.ok(periodLabel(1,'2026-10-31T00:00:00').includes('01:00'))
+})
+
+test('load times use the planning start and zero-based activation indices',()=>{
+  const times=loadTimeLabels('2026-12-23T00:00:00',24)
+  assert.equal(times[8],'08:00')
+  assert.equal(times[13],'13:00')
+  assert.deepEqual(loadTimeLabels('2026-12-23T09:30:00',2),['09:30','10:30'])
+})
+test('load times include dates across midnight and retain periods for missing starts',()=>{
+  const times=loadTimeLabels('2026-12-31T23:00:00',2)
+  assert.match(times[0],/31\/12.*23:00/)
+  assert.match(times[1],/01\/01.*00:00/)
+  assert.deepEqual(loadTimeLabels('',2),['Periodo 1','Periodo 2'])
 })

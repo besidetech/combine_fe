@@ -44,6 +44,18 @@ export function periodLabel(index:number,start?:string):string {
   const d=new Date(new Date(start).getTime()+index*3600_000)
   return Number.isNaN(d.getTime())?`Periodo ${index+1}`:d.toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})
 }
+export function loadTimeLabels(start:string,count:number):string[] {
+  const first=new Date(start)
+  const last=new Date(first.getTime()+(count-1)*3600_000)
+  const showDate=first.toDateString()!==last.toDateString()
+  const format=new Intl.DateTimeFormat('it-IT',{
+    ...(showDate?{day:'2-digit',month:'2-digit'} as const:{}),
+    hour:'2-digit',minute:'2-digit'
+  })
+  return Array.from({length:count},(_,i)=>Number.isNaN(first.getTime())
+    ?periodLabel(i)
+    :format.format(first.getTime()+i*3600_000))
+}
 export function datasetSummary(d:Dataset,model:string) {
   return model==='wdp'?`${domain(d,'i').length} acquisti · ${domain(d,'j').length} vendite`:model==='bgp2'?`${domain(d,'s').length} scenari prezzo · ${domain(d,'i').length} alternative`:`${domain(d,'t').length} periodi · ${domain(d,'g').length===1?'1 giornata tipo':domain(d,'g').length+' giornate tipo'} · ${domain(d,'s').length>1?domain(d,'s').length+' scenari di incertezza':'1 scenario'} · ${domain(d,'k').length+domain(d,'j').length} carichi · ${domain(d,'m').length} accumuli`
 }

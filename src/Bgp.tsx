@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ResponsiveContai
 import { api, post } from './api'
 import type { Row, Run } from './api'
 import { Card, ErrorBox, Heading, Table, n } from './ui'
-import { periodLabel } from './forms'
+import { loadTimeLabels, periodLabel } from './forms'
 
 export const bgpLabel = (model:string) => ({bgp1:'BGP-Q',bgp2:'BGP-P',bgp:'BGP · Q → P'}[model]??model.toUpperCase())
 
@@ -43,21 +43,28 @@ export function HourlyPricingResults({rows,onContinue}:{rows:Row[];onContinue:()
   </Card>
 }
 
-export function QuantityResult({result}:{result:Row}) {
+export function QuantityResult({result,start}:{result:Row;start:string}) {
   const hourly=result.hourly as Row[]
+  const times=loadTimeLabels(start,hourly.length)
   return <>
     <div className="kpis"><div><small>Costo netto</small><strong>{n(result.objective)}</strong><span>€ · BGP-Q</span></div><div><small>Costo acquisti</small><strong>{n(result.cost)}</strong><span>€</span></div><div><small>Ricavi vendite</small><strong>{n(result.revenue)}</strong><span>€</span></div></div>
     <div className="kpis"><div><small>Acquisto totale</small><strong>{n(hourly.reduce((sum,row)=>sum+Number(row.purchase),0))}</strong><span>kWh nell’orizzonte</span></div><div><small>Vendita totale</small><strong>{n(hourly.reduce((sum,row)=>sum+Number(row.sale),0))}</strong><span>kWh nell’orizzonte</span></div><div><small>Orizzonte</small><strong>{hourly.length}</strong><span>periodi</span></div></div>
     <Card title="BGP-Q · Pianificazione energetica"><div className="chart"><ResponsiveContainer width="100%" height={300}><BarChart data={hourly}><CartesianGrid strokeDasharray="3 3" vertical={false}/><XAxis dataKey="hour"/><YAxis unit=" kWh"/><Tooltip/><Legend/><Bar dataKey="purchase" name="Acquisto" fill="#245b49"/><Bar dataKey="sale" name="Vendita" fill="#c7a954"/></BarChart></ResponsiveContainer></div><QuantityTable hourly={hourly}/></Card>
     {Number(result.storage)!==0&&<Card title="Livello medio dell’accumulo"><ResponsiveContainer width="100%" height={230}><LineChart data={hourly}><XAxis dataKey="hour"/><YAxis unit=" kWh"/><Tooltip/><Line type="monotone" dataKey="storage_level" name="Livello" stroke="#245b49" dot={false}/></LineChart></ResponsiveContainer></Card>}
-    <Card title="Carichi pianificati">{(result.non_interruptible as Row[]).length>0&&<><h3>Schedulabili non interrompibili</h3><LoadTable rows={result.non_interruptible as Row[]}/></>}{(result.interruptible as Row[]).length>0&&<><h3>Interrompibili</h3><LoadTable rows={result.interruptible as Row[]}/></>}{!(result.non_interruptible as Row[]).length&&!(result.interruptible as Row[]).length&&<p>Nessun carico flessibile selezionato.</p>}</Card>
+    <Card title="Carichi pianificati">{(result.non_interruptible as Row[]).length>0&&<><h3>Schedulabili non interrompibili</h3><LoadTable times={times} rows={result.non_interruptible as Row[]}/></>}{(result.interruptible as Row[]).length>0&&<><h3>Interrompibili</h3><LoadTable times={times} rows={result.interruptible as Row[]}/></>}{!(result.non_interruptible as Row[]).length&&!(result.interruptible as Row[]).length&&<p>Nessun carico flessibile selezionato.</p>}</Card>
   </>
 }
 function QuantityTable({hourly}:{hourly:Row[]}) {
   return <Table rows={hourly} columns={[["hour","Ora"],["purchase","Acquisto kWh"],["sale","Vendita kWh"],["storage_in","Accumulo in kWh"],["storage_out","Accumulo out kWh"],["storage_level","Livello kWh"]]}/>
 }
-function LoadTable({rows}:{rows:Row[]}) {
-  return <Table rows={rows} columns={[["id","Carico"],["starts","Ore attivazione",v=>Array.isArray(v)?v.map(i=>`Periodo ${Number(i)+1}`).join(', '):'—'],["energy","Consumo per ora · kWh",v=><span className="energy-row">{(v as number[]).map((x,i)=><span key={i} title={`Periodo ${i+1}`}>{i+1}: {n(x,3)}</span>)}</span>]]}/>
+function LoadTable({rows,times}:{rows:Row[];times:string[]}) {
+  return <Table rows={rows} columns={[
+    ["id","Carico"],
+    ["starts","Ore di attivazione",v=>Array.isArray(v)&&v.length?v.map(i=>times[Number(i)]).join(', '):'—'],
+    ["energy","Consumo per ora",v=><span className="energy-row">
+      {(v as number[]).map((x,i)=><span key={i}>{times[i]} → {n(x,3)} kWh</span>)}
+    </span>]
+  ]}/>
 }
 function tomorrow() {const d=new Date();d.setDate(d.getDate()+1);d.setHours(0,0,0,0);return new Date(d.getTime()-d.getTimezoneOffset()*60_000).toISOString().slice(0,16)}
 
