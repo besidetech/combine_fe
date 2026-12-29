@@ -1,7 +1,7 @@
 const tokenKey = 'combine_tokens'
 type Tokens = {access_token: string; refresh_token?: string; expires_in: number; expires_at: number; provider?: 'keycloak'|'local'}
 const endpoint = `${import.meta.env.VITE_KEYCLOAK_URL ?? '/auth'}/realms/${import.meta.env.VITE_KEYCLOAK_REALM ?? 'electro-test'}/protocol/openid-connect/token`
-const client = import.meta.env.VITE_KEYCLOAK_CLIENT_ID ?? 'electro-fe'
+const client = import.meta.env.VITE_KEYCLOAK_CLIENT_ID ?? 'combine'
 let refreshing: Promise<string> | null = null
 function stored(): Tokens | null {try {return JSON.parse(sessionStorage.getItem(tokenKey) ?? 'null')} catch {return null}}
 async function exchange(values: Record<string,string>) {
