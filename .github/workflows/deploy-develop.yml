@@ -1,0 +1,28 @@
+name: Deploy to Develop
+
+on:
+  push:
+    branches:
+      - develop
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, develop]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Clean previous deploy
+        run: rm -rf /home/besidetech/combine/combine_fe
+
+      - name: Deploy files
+        run: |
+          mkdir -p /home/besidetech/combine/combine_fe/code
+          cp -r $GITHUB_WORKSPACE/. /home/besidetech/combine/combine_fe/code/
+          cp $GITHUB_WORKSPACE/nginx.conf /home/besidetech/combine/combine_fe/nginx.conf
+          cp $GITHUB_WORKSPACE/Dockerfile /home/besidetech/combine/combine_fe/Dockerfile
+
+      - name: Build and restart frontend container
+        working-directory: /home/besidetech/combine
+        run: docker compose up --build -d --no-deps frontend
